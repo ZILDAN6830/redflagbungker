@@ -11,8 +11,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: mvn -B package
+      - name: Build plugin
+        run: |
+          if ls *.zip >/dev/null 2>&1; then unzip -o '*.zip'; fi
+          POM=$(find . -name pom.xml | head -n 1)
+          if [ -z "$POM" ]; then echo "pom.xml tidak ada di repo"; exit 1; fi
+          mvn -B -f "$POM" package
       - uses: actions/upload-artifact@v4
         with:
           name: RedFlagBunker
-          path: target/RedFlagBunker-*.jar
+          path: '**/target/RedFlagBunker-*.jar'
